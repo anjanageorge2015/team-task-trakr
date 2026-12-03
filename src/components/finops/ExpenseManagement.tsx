@@ -419,7 +419,7 @@ export function ExpenseManagement({ isAdmin, userId }: ExpenseManagementProps) {
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-2">
-                      {expense.status === 'pending' && expense.created_by === userId && (
+                      {expense.status === 'pending' && (isAdmin || expense.created_by === userId) && (
                         <Button size="sm" variant="outline" onClick={() => openEditDialog(expense)}>
                           <Pencil className="h-3 w-3" />
                         </Button>
