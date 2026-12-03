@@ -25,6 +25,7 @@ export type Database = {
           notes: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           advance_date: string
           amount: number
@@ -59,6 +60,7 @@ export type Database = {
           notes: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -98,6 +100,7 @@ export type Database = {
           status: Database["public"]["Enums"]["expense_payment_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bank_reference?: string | null
           created_at?: string
@@ -160,6 +163,7 @@ export type Database = {
           updated_at: string
           vendor_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           approved_at?: string | null
@@ -213,6 +217,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -262,6 +267,7 @@ export type Database = {
           status: Database["public"]["Enums"]["payroll_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -272,7 +278,7 @@ export type Database = {
           deductions?: number | null
           employee_user_id: string
           id?: string
-          net_pay?: number | null
+          net_pay?: never
           notes?: string | null
           pay_period_end: string
           pay_period_start: string
@@ -290,7 +296,7 @@ export type Database = {
           deductions?: number | null
           employee_user_id?: string
           id?: string
-          net_pay?: number | null
+          net_pay?: never
           notes?: string | null
           pay_period_end?: string
           pay_period_start?: string
@@ -310,6 +316,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -341,6 +348,7 @@ export type Database = {
           task_id: string
           uploaded_by: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_name: string
@@ -383,6 +391,7 @@ export type Database = {
           old_value: string | null
           task_id: string
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           changed_at?: string
@@ -443,6 +452,7 @@ export type Database = {
           vendor_call_id: string
           vendor_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           assigned_to?: string | null
@@ -521,6 +531,7 @@ export type Database = {
           upi_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           updated_at?: string
@@ -551,6 +562,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -579,6 +591,7 @@ export type Database = {
           updated_at: string
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -626,6 +639,7 @@ export type Database = {
           updated_at: string
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -683,6 +697,7 @@ export type Database = {
           updated_at: string
           vehicle_type: Database["public"]["Enums"]["vehicle_type"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -728,6 +743,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           contact_info?: string | null
           created_at?: string
@@ -747,7 +763,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      generate_scs_id: { Args: never; Returns: string }
+      generate_scs_id: { Args: Record<PropertyKey, never>; Returns: string }
       get_user_roles: {
         Args: { _user_id: string }
         Returns: {
