@@ -1,0 +1,3 @@
+- [ ] Add a Google Map for each task’s saved Customer Address in task details.
+- [ ] Include a Google Maps link when copying one or multiple task details.
+- [ ] Connect map rendering, check the app build, and report map verification limits.
