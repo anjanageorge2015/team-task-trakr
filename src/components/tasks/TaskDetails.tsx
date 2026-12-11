@@ -2,9 +2,11 @@ import { Task } from "@/types/task";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { X, Calendar, User, MapPin, FileText, Edit } from "lucide-react";
+import { X, Calendar, User, MapPin, FileText, Edit, ExternalLink } from "lucide-react";
 import { TaskStatusBadge } from "./TaskStatusBadge";
 import { TaskAttachments } from "./TaskAttachments";
+
+const mapsBrowserKey = import.meta.env['VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY'];
 
 interface TaskDetailsProps {
   task: Task;
@@ -66,6 +68,35 @@ export function TaskDetails({ task, onClose, onEdit, isAdmin }: TaskDetailsProps
               <div className="text-sm text-muted-foreground flex items-start gap-2">
                 <MapPin className="h-4 w-4 mt-0.5" />
                 {task.customerAddress}
+              </div>
+            )}
+            {task.customerAddress?.trim() && (
+              <div className="space-y-2 pt-2">
+                {mapsBrowserKey ? (
+                  <iframe
+                    title={`Map for ${task.customerAddress}`}
+                    src={`https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(mapsBrowserKey)}&q=${encodeURIComponent(task.customerAddress.trim())}&language=en&region=IN&solution_id=gmp_git_agentskills_v1`}
+                    className="w-full min-h-[240px] aspect-video rounded-md border"
+                    loading="lazy"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                    frameBorder="0"
+                  />
+                ) : (
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted p-3">
+                    <span className="text-sm text-muted-foreground">Map preview is unavailable right now.</span>
+                    <Button asChild variant="outline" size="sm">
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(task.customerAddress.trim())}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <ExternalLink className="h-4 w-4 mr-2" />
+                        Open in Google Maps
+                      </a>
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
           </div>

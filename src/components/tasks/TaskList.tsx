@@ -18,6 +18,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useToast } from "@/hooks/use-toast";
 import { calculateDaysPending, formatDaysPending } from "@/utils/dateUtils";
 
+const getGoogleMapsLink = (address: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address.trim())}`;
+
 interface TaskListProps {
   tasks: Task[];
   onUpdateTask: (task: Task) => void;
@@ -112,6 +115,7 @@ Vendor Call ID: ${task.vendorCallId}
 Vendor: ${task.vendor}
 Customer: ${task.customerName}
 Address: ${task.customerAddress}
+${task.customerAddress?.trim() ? `Map: ${getGoogleMapsLink(task.customerAddress)}\n` : ''}
 Call Description: ${task.callDescription}
 Call Date: ${new Date(task.callDate).toLocaleDateString()}
 Status: ${task.status}
@@ -235,6 +239,7 @@ Vendor Call ID: ${task.vendorCallId}
 Vendor: ${task.vendor}
 Customer: ${task.customerName}
 Address: ${task.customerAddress}
+${task.customerAddress?.trim() ? `Map: ${getGoogleMapsLink(task.customerAddress)}\n` : ''}
 Call Description: ${task.callDescription}
 Call Date: ${new Date(task.callDate).toLocaleDateString()}
 Status: ${task.status}
