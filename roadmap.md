@@ -2,3 +2,4 @@
 - [x] Include a Google Maps link when copying one or multiple task details.
 - [x] Link Google Maps and confirm the preview build passes.
 - [ ] Verify Google Maps renders in the project preview — blocked because Maps live testing is unavailable in this sandbox; the user can check it in preview.
+- [ ] Add filters to Expense Management.
