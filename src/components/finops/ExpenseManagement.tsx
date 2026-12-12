@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, Pencil, Trash2, CheckCircle, XCircle, ExternalLink } from "lucide-react";
+import { Plus, Pencil, Trash2, CheckCircle, XCircle, ExternalLink, Search, RotateCcw } from "lucide-react";
 import { Expense, ExpenseCategory, ExpensePaymentType, ExpenseStatus } from "@/types/finops";
 import { format } from "date-fns";
 
@@ -33,6 +33,13 @@ export function ExpenseManagement({ isAdmin, userId }: ExpenseManagementProps) {
   const [selectedUserUpiId, setSelectedUserUpiId] = useState("");
   const [loadingUpiId, setLoadingUpiId] = useState(false);
   const { toast } = useToast();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [paymentTypeFilter, setPaymentTypeFilter] = useState("all");
+  const [userFilter, setUserFilter] = useState("all");
 
   const [formData, setFormData] = useState({
     expense_date: format(new Date(), 'yyyy-MM-dd'),
@@ -263,6 +270,45 @@ export function ExpenseManagement({ isAdmin, userId }: ExpenseManagementProps) {
     });
   };
 
+  const filteredExpenses = expenses.filter((expense) => {
+    const expenseUser = users.find((user) => user.user_id === expense.created_by);
+    const userName = expenseUser?.full_name || expenseUser?.email || "";
+    const categoryName = expense.category === "office_expense"
+      ? "Office Expense"
+      : expense.category === "other"
+        ? "Others"
+        : expense.category;
+    const searchValue = [
+      expense.description,
+      userName,
+      categoryName,
+      expense.status,
+      expense.payment_type,
+      String(expense.amount),
+    ].join(" ").toLowerCase();
+    const normalizedSearch = searchTerm.trim().toLowerCase();
+
+    return (
+      (!normalizedSearch || searchValue.includes(normalizedSearch)) &&
+      (!dateFrom || expense.expense_date >= dateFrom) &&
+      (!dateTo || expense.expense_date <= dateTo) &&
+      (statusFilter === "all" || expense.status === statusFilter) &&
+      (categoryFilter === "all" || expense.category === categoryFilter) &&
+      (paymentTypeFilter === "all" || expense.payment_type === paymentTypeFilter) &&
+      (userFilter === "all" || expense.created_by === userFilter)
+    );
+  });
+
+  const clearFilters = () => {
+    setSearchTerm("");
+    setDateFrom("");
+    setDateTo("");
+    setStatusFilter("all");
+    setCategoryFilter("all");
+    setPaymentTypeFilter("all");
+    setUserFilter("all");
+  };
+
   if (loading) {
     return <div className="p-8">Loading expenses...</div>;
   }
@@ -385,6 +431,82 @@ export function ExpenseManagement({ isAdmin, userId }: ExpenseManagementProps) {
           </Dialog>
         </CardHeader>
         <CardContent>
+          <div className="space-y-3 mb-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-8 gap-3">
+              <div className="relative xl:col-span-2">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  aria-label="Search expenses"
+                  placeholder="Search expenses..."
+                  value={searchTerm}
+                  onChange={(event) => setSearchTerm(event.target.value)}
+                  className="pl-9"
+                />
+              </div>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger aria-label="Filter by status"><SelectValue placeholder="All statuses" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All statuses</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="approved">Approved</SelectItem>
+                  <SelectItem value="rejected">Rejected</SelectItem>
+                  <SelectItem value="paid">Paid</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                <SelectTrigger aria-label="Filter by category"><SelectValue placeholder="All categories" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All categories</SelectItem>
+                  <SelectItem value="travel">Travel</SelectItem>
+                  <SelectItem value="petrol">Petrol</SelectItem>
+                  <SelectItem value="office_expense">Office Expense</SelectItem>
+                  <SelectItem value="other">Others</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={paymentTypeFilter} onValueChange={setPaymentTypeFilter}>
+                <SelectTrigger aria-label="Filter by payment type"><SelectValue placeholder="All payment types" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All payment types</SelectItem>
+                  <SelectItem value="UPI">UPI</SelectItem>
+                  <SelectItem value="Others">Others</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={userFilter} onValueChange={setUserFilter}>
+                <SelectTrigger aria-label="Filter by user"><SelectValue placeholder="All users" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All users</SelectItem>
+                  {users.map((user) => (
+                    <SelectItem key={user.user_id} value={user.user_id}>
+                      {user.full_name || user.email || user.user_id}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
+                aria-label="Expenses from date"
+                type="date"
+                value={dateFrom}
+                onChange={(event) => setDateFrom(event.target.value)}
+                className="w-full"
+              />
+              <Input
+                aria-label="Expenses to date"
+                type="date"
+                value={dateTo}
+                onChange={(event) => setDateTo(event.target.value)}
+                className="w-full"
+              />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-sm text-muted-foreground">
+                Showing {filteredExpenses.length} of {expenses.length} expenses
+              </span>
+              <Button type="button" variant="outline" size="sm" onClick={clearFilters}>
+                <RotateCcw className="h-4 w-4 mr-2" />
+                Clear filters
+              </Button>
+            </div>
+          </div>
           <Table>
             <TableHeader>
               <TableRow>
@@ -398,7 +520,7 @@ export function ExpenseManagement({ isAdmin, userId }: ExpenseManagementProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {expenses.map((expense) => {
+              {filteredExpenses.map((expense) => {
                 const expenseUser = users.find(u => u.user_id === expense.created_by);
                 return (
                 <TableRow key={expense.id}>
@@ -444,6 +566,13 @@ export function ExpenseManagement({ isAdmin, userId }: ExpenseManagementProps) {
                 </TableRow>
                 );
               })}
+              {filteredExpenses.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={7} className="py-8 text-center text-muted-foreground">
+                    No expenses match these filters.
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>
