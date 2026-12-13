@@ -38,7 +38,6 @@ export function ExpenseManagement({ isAdmin, userId }: ExpenseManagementProps) {
   const [dateTo, setDateTo] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
-  const [paymentTypeFilter, setPaymentTypeFilter] = useState("all");
   const [userFilter, setUserFilter] = useState("all");
 
   const [formData, setFormData] = useState({
@@ -283,7 +282,6 @@ export function ExpenseManagement({ isAdmin, userId }: ExpenseManagementProps) {
       userName,
       categoryName,
       expense.status,
-      expense.payment_type,
       String(expense.amount),
     ].join(" ").toLowerCase();
     const normalizedSearch = searchTerm.trim().toLowerCase();
@@ -294,7 +292,6 @@ export function ExpenseManagement({ isAdmin, userId }: ExpenseManagementProps) {
       (!dateTo || expense.expense_date <= dateTo) &&
       (statusFilter === "all" || expense.status === statusFilter) &&
       (categoryFilter === "all" || expense.category === categoryFilter) &&
-      (paymentTypeFilter === "all" || expense.payment_type === paymentTypeFilter) &&
       (userFilter === "all" || expense.created_by === userFilter)
     );
   });
@@ -305,7 +302,6 @@ export function ExpenseManagement({ isAdmin, userId }: ExpenseManagementProps) {
     setDateTo("");
     setStatusFilter("all");
     setCategoryFilter("all");
-    setPaymentTypeFilter("all");
     setUserFilter("all");
   };
 
@@ -463,14 +459,6 @@ export function ExpenseManagement({ isAdmin, userId }: ExpenseManagementProps) {
                   <SelectItem value="other">Others</SelectItem>
                 </SelectContent>
               </Select>
-              <Select value={paymentTypeFilter} onValueChange={setPaymentTypeFilter}>
-                <SelectTrigger aria-label="Filter by payment type"><SelectValue placeholder="All payment types" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All payment types</SelectItem>
-                  <SelectItem value="UPI">UPI</SelectItem>
-                  <SelectItem value="Others">Others</SelectItem>
-                </SelectContent>
-              </Select>
               <Select value={userFilter} onValueChange={setUserFilter}>
                 <SelectTrigger aria-label="Filter by user"><SelectValue placeholder="All users" /></SelectTrigger>
                 <SelectContent>
@@ -482,20 +470,26 @@ export function ExpenseManagement({ isAdmin, userId }: ExpenseManagementProps) {
                   ))}
                 </SelectContent>
               </Select>
-              <Input
-                aria-label="Expenses from date"
-                type="date"
-                value={dateFrom}
-                onChange={(event) => setDateFrom(event.target.value)}
-                className="w-full"
-              />
-              <Input
-                aria-label="Expenses to date"
-                type="date"
-                value={dateTo}
-                onChange={(event) => setDateTo(event.target.value)}
-                className="w-full"
-              />
+              <div className="space-y-1">
+                <Label htmlFor="expense-filter-from" className="text-xs text-muted-foreground">From date</Label>
+                <Input
+                  id="expense-filter-from"
+                  type="date"
+                  value={dateFrom}
+                  onChange={(event) => setDateFrom(event.target.value)}
+                  className="w-full"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="expense-filter-to" className="text-xs text-muted-foreground">To date</Label>
+                <Input
+                  id="expense-filter-to"
+                  type="date"
+                  value={dateTo}
+                  onChange={(event) => setDateTo(event.target.value)}
+                  className="w-full"
+                />
+              </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="text-sm text-muted-foreground">
