@@ -1,0 +1,1 @@
+ALTER TABLE public.vendors ADD COLUMN call_report_template_link TEXT;

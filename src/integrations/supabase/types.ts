@@ -738,6 +738,7 @@ export type Database = {
       }
       vendors: {
         Row: {
+          call_report_template_link: string | null
           contact_info: string | null
           created_at: string
           id: string
@@ -745,12 +746,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          call_report_template_link?: string | null
           contact_info?: string | null
           created_at?: string
           id?: string
           name: string
         }
         Update: {
+          call_report_template_link?: string | null
           contact_info?: string | null
           created_at?: string
           id?: string

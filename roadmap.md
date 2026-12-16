@@ -4,3 +4,4 @@
 - [ ] Verify Google Maps renders in the project preview — blocked because Maps live testing is unavailable in this sandbox; the user can check it in preview.
 - [x] Add Expense Management filters for date range, status, category, and user, plus description search.
 - [ ] Verify the signed-in Expense Management filter flow — blocked because the app uses a user-managed Supabase backend and no preview session can be created here.
+- [x] Add an optional call report template link to vendor creation, editing, and display in Vendor Management.

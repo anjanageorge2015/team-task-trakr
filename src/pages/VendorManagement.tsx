@@ -13,6 +13,7 @@ interface Vendor {
   id: string;
   name: string;
   contact_info: string | null;
+  call_report_template_link: string | null;
   created_at: string;
 }
 
@@ -24,6 +25,7 @@ export default function VendorManagement() {
   const [formData, setFormData] = useState({
     name: "",
     contact_info: "",
+    call_report_template_link: "",
   });
   const { toast } = useToast();
 
@@ -69,6 +71,7 @@ export default function VendorManagement() {
           .update({
             name: formData.name.trim(),
             contact_info: formData.contact_info.trim() || null,
+            call_report_template_link: formData.call_report_template_link.trim() || null,
           })
           .eq('id', editingVendor.id);
 
@@ -84,6 +87,7 @@ export default function VendorManagement() {
           .insert([{
             name: formData.name.trim(),
             contact_info: formData.contact_info.trim() || null,
+            call_report_template_link: formData.call_report_template_link.trim() || null,
           }]);
 
         if (error) throw error;
@@ -111,6 +115,7 @@ export default function VendorManagement() {
     setFormData({
       name: vendor.name,
       contact_info: vendor.contact_info || "",
+      call_report_template_link: vendor.call_report_template_link || "",
     });
     setShowForm(true);
   };
@@ -142,7 +147,7 @@ export default function VendorManagement() {
   const handleCancel = () => {
     setShowForm(false);
     setEditingVendor(null);
-    setFormData({ name: "", contact_info: "" });
+    setFormData({ name: "", contact_info: "", call_report_template_link: "" });
   };
 
   const filteredVendors = vendors.filter(vendor =>
@@ -185,6 +190,19 @@ export default function VendorManagement() {
                       {vendor.contact_info && (
                         <div className="text-sm text-muted-foreground">
                           <span className="font-medium">Contact:</span> {vendor.contact_info}
+                        </div>
+                      )}
+                      {vendor.call_report_template_link && (
+                        <div className="text-sm">
+                          <span className="font-medium">Call report template:</span>{" "}
+                          <a
+                            href={vendor.call_report_template_link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-primary underline underline-offset-2 break-all"
+                          >
+                            Open template
+                          </a>
                         </div>
                       )}
                       <div className="text-xs text-muted-foreground">
@@ -273,6 +291,16 @@ export default function VendorManagement() {
                     onChange={(e) => setFormData(prev => ({ ...prev, contact_info: e.target.value }))}
                     placeholder="Enter contact information (optional)"
                     rows={3}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="call_report_template_link">Call Report Template Link (Optional)</Label>
+                  <Input
+                    id="call_report_template_link"
+                    type="url"
+                    value={formData.call_report_template_link}
+                    onChange={(e) => setFormData(prev => ({ ...prev, call_report_template_link: e.target.value }))}
+                    placeholder="https://..."
                   />
                 </div>
                 <div className="flex justify-end space-x-2 pt-4">
