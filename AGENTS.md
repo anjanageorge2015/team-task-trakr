@@ -1,4 +1,4 @@
 - CRM chatbot (crm-chat edge function) queries data with the caller's JWT so RLS scopes results per role; financial fields are stripped server-side for Coordinators. Why: role rules are enforced on the server, not by the model.
 - Keep user UPI IDs in `public.user_payment_details`, separate from broadly readable profiles, with access restricted to administrators by RLS. Why: payment identifiers are private user data.
-- Task address maps use Google Maps Embed API with the public browser key and the saved address query; task copy text includes a Google Maps search URL. Why: show and share the saved location without storing derived coordinates or adding address lookup calls.
+- Task address maps use Google Maps Embed API with the public browser key and the saved address query; copied task details include a short “Map” hyperlink in rich clipboard content and a URL in the plain-text fallback. Why: keep copied map links compact without losing compatibility with plain-text targets.
 - Store each vendor's optional call report template URL as a nullable field on `public.vendors`; why: the link belongs to the vendor and must remain optional.

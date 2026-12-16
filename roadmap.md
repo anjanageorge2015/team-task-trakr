@@ -5,3 +5,4 @@
 - [x] Add Expense Management filters for date range, status, category, and user, plus description search.
 - [ ] Verify the signed-in Expense Management filter flow — blocked because the app uses a user-managed Supabase backend and no preview session can be created here.
 - [x] Add an optional call report template link to vendor creation, editing, and display in Vendor Management.
+- [x] Copy task map URLs as a short “Map” hyperlink with a plain-text fallback.

@@ -21,6 +21,61 @@ import { calculateDaysPending, formatDaysPending } from "@/utils/dateUtils";
 const getGoogleMapsLink = (address: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address.trim())}`;
 
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+const getTaskClipboardContent = (task: Task, taskNumber?: number) => {
+  const rows: Array<{ text: string; html: string }> = [];
+  const addRow = (text: string) => rows.push({ text, html: escapeHtml(text) });
+
+  if (taskNumber !== undefined) {
+    addRow(`Task ${taskNumber}`);
+    addRow("---------");
+  }
+
+  addRow(`SCS ID: ${task.scsId}`);
+  addRow(`Vendor Call ID: ${task.vendorCallId}`);
+  addRow(`Vendor: ${task.vendor}`);
+  addRow(`Customer: ${task.customerName}`);
+  addRow(`Address: ${task.customerAddress || ""}`);
+  if (task.customerAddress?.trim()) {
+    const mapUrl = getGoogleMapsLink(task.customerAddress);
+    rows.push({ text: `Map: ${mapUrl}`, html: `<a href="${escapeHtml(mapUrl)}">Map</a>` });
+  }
+  addRow(`Call Description: ${task.callDescription}`);
+  addRow(`Call Date: ${new Date(task.callDate).toLocaleDateString()}`);
+  addRow(`Status: ${task.status}`);
+  addRow(task.assignedTo ? `Assigned To: ${task.assignedTo}` : "Unassigned");
+  if (task.remarks) addRow(`Remarks: ${task.remarks}`);
+  if (task.scsRemarks) addRow(`SCS Remarks: ${task.scsRemarks}`);
+  addRow(`Created: ${new Date(task.createdAt).toLocaleString()}`);
+  addRow(`Updated: ${new Date(task.updatedAt).toLocaleString()}`);
+
+  return {
+    text: rows.map((row) => row.text).join("\n"),
+    html: `<div>${rows.map((row) => row.html).join("<br>")}</div>`,
+  };
+};
+
+const writeTaskClipboard = async (content: { text: string; html: string }) => {
+  if (typeof ClipboardItem !== "undefined" && navigator.clipboard.write) {
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/html": new Blob([content.html], { type: "text/html" }),
+          "text/plain": new Blob([content.text], { type: "text/plain" }),
+        }),
+      ]);
+      return;
+    } catch {
+      // Fall back to plain text on browsers or clipboard targets without HTML support.
+    }
+  }
+
+  await navigator.clipboard.writeText(content.text);
+};
+
 interface TaskListProps {
   tasks: Task[];
   onUpdateTask: (task: Task) => void;
@@ -110,23 +165,10 @@ export function TaskList({ tasks, onUpdateTask, onCreateTask, onDeleteTask, onBu
   };
 
   const handleCopyTask = async (task: Task) => {
-    const taskContent = `SCS ID: ${task.scsId}
-Vendor Call ID: ${task.vendorCallId}
-Vendor: ${task.vendor}
-Customer: ${task.customerName}
-Address: ${task.customerAddress}
-${task.customerAddress?.trim() ? `Map: ${getGoogleMapsLink(task.customerAddress)}\n` : ''}
-Call Description: ${task.callDescription}
-Call Date: ${new Date(task.callDate).toLocaleDateString()}
-Status: ${task.status}
-${task.assignedTo ? `Assigned To: ${task.assignedTo}` : 'Unassigned'}
-${task.remarks ? `Remarks: ${task.remarks}` : ''}
-${task.scsRemarks ? `SCS Remarks: ${task.scsRemarks}` : ''}
-Created: ${new Date(task.createdAt).toLocaleString()}
-Updated: ${new Date(task.updatedAt).toLocaleString()}`;
+    const taskContent = getTaskClipboardContent(task);
 
     try {
-      await navigator.clipboard.writeText(taskContent);
+      await writeTaskClipboard(taskContent);
       toast({
         title: "Task copied",
         description: "Task details have been copied to clipboard.",
@@ -231,27 +273,14 @@ _Total Tasks: ${selectedTasksList.length}_`;
       return;
     }
 
-    const tasksContent = selectedTasksList.map((task, index) => `
-Task ${index + 1}
----------
-SCS ID: ${task.scsId}
-Vendor Call ID: ${task.vendorCallId}
-Vendor: ${task.vendor}
-Customer: ${task.customerName}
-Address: ${task.customerAddress}
-${task.customerAddress?.trim() ? `Map: ${getGoogleMapsLink(task.customerAddress)}\n` : ''}
-Call Description: ${task.callDescription}
-Call Date: ${new Date(task.callDate).toLocaleDateString()}
-Status: ${task.status}
-${task.assignedTo ? `Assigned To: ${task.assignedTo}` : 'Unassigned'}
-${task.remarks ? `Remarks: ${task.remarks}` : ''}
-${task.scsRemarks ? `SCS Remarks: ${task.scsRemarks}` : ''}
-Created: ${new Date(task.createdAt).toLocaleString()}
-Updated: ${new Date(task.updatedAt).toLocaleString()}
-`).join('\n');
+    const taskContents = selectedTasksList.map((task, index) => getTaskClipboardContent(task, index + 1));
+    const tasksContent = {
+      text: taskContents.map((content) => content.text).join("\n\n"),
+      html: `<div>${taskContents.map((content) => content.html).join("<br><br>")}</div>`,
+    };
 
     try {
-      await navigator.clipboard.writeText(tasksContent);
+      await writeTaskClipboard(tasksContent);
       toast({
         title: "Tasks copied",
         description: `${selectedTasksList.length} task${selectedTasksList.length !== 1 ? 's' : ''} copied to clipboard.`,
